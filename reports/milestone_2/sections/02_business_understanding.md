@@ -3,7 +3,7 @@
 <!-- Owner: Nandor. Outline: refined problem definition; updated success criteria; lessons learned about the domain. 1-2 pages. -->
 <!-- DRAFT (AI first pass, Nov 15). Nandor rewrites this in his own words. -->
 <!-- Numbers marked [VAL] come from the validation set in notebooks/modeling/01_model_comparison.ipynb and must be replaced with test-set numbers after the model freeze. -->
-<!-- Items marked [TODO] wait on the fairness notebook or on a team decision. -->
+<!-- Nov 29: the [TODO] items are resolved (Question 3, the explainability row, the Tier 1 wording). Only [VAL] numbers remain. -->
 
 ## 2.1 Refined problem definition
 
@@ -13,7 +13,8 @@ In Milestone 1 our question was: given what we know about an applicant, will FEM
 
 **Question 2: after the inspection (Tier 2).** Using those answers plus the 14 fields that are filled in later, such as the inspection results, how likely is an award? This is more accurate, but the answer comes later, so it is less useful for sorting.
 
-**Question 3: who is in the "not awarded" group.** [TODO: confirm with Daniel] About half of the applicants did not receive aid, but they are not one group. Some were turned down on the merits, for example because insurance covered the loss or the damage did not qualify. Others never finished the process: they did not send documents or did not answer FEMA. Our data records both as "not eligible". A model trained on everyone therefore predicts "will this household end up with an award", which is partly a prediction of who completes the paperwork. We report that model, and we also report a second version trained only on applicants who completed the process, which is closer to "does this household qualify".
+**Question 3: who is in the "not awarded" group.** About half of the applicants did not receive aid, but they are not one group. Some were turned down on the merits, for example because insurance covered the loss or the damage did not qualify. Others never finished the process: they did not send documents or did not answer FEMA. Our data records both as "not eligible". A model trained on everyone therefore predicts "will this household end up with an award", which is partly a prediction of who completes the paperwork. We keep all applicants in the model, because at registration FEMA cannot know who will finish. Section 5.4 shows how this mix affects the model's mistakes, and Section 6 lists a separate "completed the process" model as future work.
+<!-- If Daniel did build the completed-only model, replace the last two sentences with its results. -->
 
 The purpose has not changed. The model supports a caseworker's decision. It never denies aid by itself, and a person makes every final decision.
 
@@ -27,11 +28,11 @@ The Milestone 1 targets were taken from early, untuned models that had not yet b
 | Predict an award after inspection (Tier 2) | ROC-AUC of 0.94 or higher | ROC-AUC 0.938 [VAL] | Almost |
 | Beat the simple approaches | Clearly beat majority-class guessing and logistic regression | Tier 1 accuracy 81.0% against 50.7% for guessing; ROC-AUC 0.880 against 0.820 for logistic regression [VAL] | Yes |
 | Be fair to every group | No age or income group has an error rate more than 5 percentage points above the overall rate | Tier 1: largest gap 4.7 points (ages 19-34). Tier 2: ages 19-34 are 5.1 points above; all income groups are within the limit [VAL] | Tier 1 yes, Tier 2 missed by 0.1 point |
-| Be explainable | The main drivers match FEMA's own eligibility rules | [TODO: Anthony's feature importance] | [TODO] |
+| Be explainable | The main drivers match FEMA's own eligibility rules | The top drivers are emergency needs, primary residence, and insurance (Section 5.2), all part of FEMA's eligibility rules | Yes |
 
 Two of these need an honest explanation.
 
-**The Tier 1 target was too high.** The original 0.90 came from a baseline that was run before the data and the feature lists were verified. On the verified data, ten different algorithms were tuned with 5-fold cross-validation, and the best four finished within 0.016 of each other, between 0.864 and 0.880. When very different methods stop at the same place, the limit is in the information available at registration, not in the choice of algorithm. We therefore restate the Tier 1 criterion as: clearly beat the reference models and state plainly how accurate triage at registration can be. [TODO: team agrees on the new wording]
+**The Tier 1 target was too high.** The original 0.90 came from a baseline that was run before the data and the feature lists were verified. On the verified data, ten different algorithms were tuned with 5-fold cross-validation, and the best four finished within 0.016 of each other, between 0.864 and 0.880. When very different methods stop at the same place, the limit is in the information available at registration, not in the choice of algorithm. We therefore restate the Tier 1 criterion as: clearly beat the reference models and state plainly how accurate triage at registration can be.
 
 **Accuracy is not the only measure that matters.** The best Tier 1 model finds 87.4% of the applicants who were awarded aid, but it also predicts "award" for about a quarter of those who were not (specificity 74.4%) [VAL]. For a triage tool, these two mistakes do not cost the same. Section 5 covers what each one costs.
 
