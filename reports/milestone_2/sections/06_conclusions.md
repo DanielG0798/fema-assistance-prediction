@@ -29,7 +29,7 @@
 
 - Test on another disaster or another county. Everything here is one storm in one county.
 - Predict the reason for ineligibility, not only yes or no, so the model can say what is missing.
-- Model "completed the process" and "qualified" as two separate steps. [TEAM: depends on Daniel's completed-only comparison]
+- Model "completed the process" and "qualified" as two separate steps, so the model can tell a household that is likely to be denied from one that is likely to drop out.
 - Add outside data, such as flood-zone maps or storm-surge depth by address.
 - Try fairness-aware methods, such as a separate cut-off per group, and measure what they cost in accuracy.
 - Check the model on later applications only (train on early weeks, test on late weeks). [CONFIRM: Anthony's temporal check may already cover this]
