@@ -27,6 +27,18 @@ CAI 4105 requires that AI tools "may be used with explicit documentation of usag
 | 2026-10-07 | Anthony | Claude built `report_final_split.md`, which labels each part "Our analysis" or "AI-assisted analysis". For Sections 4 and 5 Claude summarized each section, asked Anthony eight questions, and corrected terms and wording in six of the eight answers (4.1, 4.2, 4.3, 4.4, 5.1 trees, 5.3). In Section 5 Claude removed the placeholder model row and reworded the baseline note to say baselines are re-run in Milestone 2. Section 2 wording was not changed. Claude also filled the header and timeline from Anthony's answers and GitHub dates, removed the owner notes, and fixed spelling, grammar and one term ("validation") in the Executive Summary. | Anthony answered the questions in own words, approved each correction, made the two Section 5 decisions, and wrote the Executive Summary. Section 3 uses Anthony's Ours-vs-AI file updated to the verified numbers. |
 | 2026-10-07 | Anthony | At Anthony's request, Claude rewrote the "AI-assisted analysis" parts of Sections 3 to 6 in `report_final_split.md` in plainer words (shorter sentences, fewer technical terms, less bold text). The "Our analysis" parts were not touched. | Anthony asked for the simpler wording. No numbers changed; the aside about 3,000 census blocks was dropped. |
 
+## Milestone 2
+
+Each member keeps a detailed Milestone 2 log; this section points to them.
+
+| Member | Log | Covers |
+|---|---|---|
+| Anthony | `docs/ai_usage/anthony.md` | Evaluation notebook, Sections 3.1-3.6, 5.1, 5.2, 5.5 |
+| Daniel | `docs/ai_usage/daniel.md` | `prepare.py` fix, model comparison notebook, final test, Sections 3.7-3.9 and 4 [Daniel: entries after Nov 12 still to add] |
+| Nandor | `docs/ai_usage/nandor.md` | Fairness and business notebook, Sections 1, 2, 5.3-5.4, 6, 7, report assembly |
+
+Tools used in Milestone 2: Claude (Claude Code and claude.ai) by all three members; Grammarly Humanizer by Nandor to reword Sections 2, 5.3-5.4 and 6.
+
 ## What the AI produced vs. what needs human judgment
 
 - **AI-drafted:** code, first-pass analysis, chart designs, report draft.
