@@ -34,7 +34,7 @@ Each member keeps a detailed Milestone 2 log; this section points to them.
 | Member | Log | Covers |
 |---|---|---|
 | Anthony | `docs/ai_usage/anthony.md` | Evaluation notebook, Sections 3.1-3.6, 5.1, 5.2, 5.5 |
-| Daniel | `docs/ai_usage/daniel.md` | `prepare.py` fix, model comparison notebook, final test, Sections 3.7-3.9 and 4 [Daniel: entries after Nov 12 still to add] |
+| Daniel | `docs/ai_usage/daniel.md` | `prepare.py` fix, model comparison notebook, final test, Sections 3.7-3.9 and 4 |
 | Nandor | `docs/ai_usage/nandor.md` | Fairness and business notebook, Sections 1, 2, 5.3-5.4, 6, 7, report assembly |
 
 Tools used in Milestone 2: Claude (Claude Code and claude.ai) by all three members; Grammarly Humanizer by Nandor to reword Sections 2, 5.3-5.4 and 6.
