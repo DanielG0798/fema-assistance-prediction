@@ -1,7 +1,7 @@
 # 7. Technical Appendices
 
 <!-- Owner: Nandor (assembly). Outline: code, additional visualizations, detailed model outputs, data dictionary. -->
-<!-- DRAFT (AI first pass, Nov 15; Appendix D numbered Nov 29). Items marked [CONFIRM] depend on what Daniel finishes. -->
+<!-- AI first pass Nov 15; Appendix D numbered and open items closed Nov 29. -->
 <!-- The appendices do not count toward the 15-25 page limit. -->
 
 ## Appendix A. Code
@@ -11,7 +11,7 @@ The complete code is in the Jupyter notebooks below. Each one runs from top to b
 | Notebook | What it does | Owner |
 |---|---|---|
 | `notebooks/eda/01_initial_eda.ipynb` | Exploratory data analysis, column roles, leakage evidence | Anthony |
-| `notebooks/preprocessing/01_data_cleaning.ipynb` [CONFIRM] | Cleaning and feature engineering | Daniel |
+| `notebooks/preprocessing/01_data_cleaning.ipynb` | Milestone 1 cleaning checks; the Milestone 2 preprocessing pipeline runs inside the modeling notebook (Section 3.7) | Daniel |
 | `notebooks/modeling/01_model_comparison.ipynb` | Ten algorithms, tuning, comparison, final test | Daniel |
 | `notebooks/evaluation/01_model_evaluation.ipynb` | Metrics, permutation importance, temporal check, `currentLocation` leakage check | Anthony |
 | `notebooks/evaluation/02_fairness_business.ipynb` | Fairness by age and income, business value | Nandor |
@@ -24,7 +24,7 @@ The full data dictionary is `docs/data_dictionary.md`. It lists all 100 columns 
 
 ## Appendix C. Detailed model outputs
 
-- Full grid-search tables for every model and both tiers (from the modeling notebook) [CONFIRM: which tables Daniel wants shown]
+- Full grid-search results for every model and both tiers, and the final test table (in the modeling notebook, Parts 2 to 4)
 - Fairness tables for every age and income group, both tiers (from the fairness notebook)
 - Triage table: share of applications in each confidence pile and how often the model is right (from the fairness notebook)
 
@@ -61,7 +61,6 @@ Figures that support the report but did not fit in the main text. D.1 to D.7 are
 ![Figure D.9: Unfinished applications by group](../../figures/m2_fair_unfinished_by_group.png)
 *Figure D.9. Share of applications that were never finished (did not respond, withdrew, or still owed documents), by age and income group (Section 5.4).*
 
-<!-- [CONFIRM with Daniel] D.10 onward: any m2_model_*.png figures from the modeling notebook that Section 4 does not show in the main text (for example train_vs_val_auc, decision_tree_tier1). The files are not committed yet. -->
 
 <!-- Every figure that cites validation numbers gets re-exported after the test run; file names stay the same, so nothing here changes. -->
 
@@ -75,4 +74,3 @@ FEMA. *OpenFEMA Dataset: Individuals and Households Program - Valid Registration
 
 FEMA. *Serious Needs Assistance* (fact sheet). https://www.fema.gov/fact-sheet/serious-needs-assistance-0
 
-[CONFIRM: add any source Daniel or Anthony cite in Sections 3-5]
