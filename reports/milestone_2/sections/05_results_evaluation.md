@@ -14,7 +14,7 @@ In Tier 1, the top four models finished close together, between 0.864 and 0.880 
 
 At registration, the model has a sensitivity of 0.874 (it finds 87.4% of applicants who received aid) and a specificity of 0.744 (it correctly rules out 74.4% of those who did not). Because specificity is the lower of the two, its mistakes lean toward predicting aid for applicants who did not receive it, rather than missing applicants who did. For FEMA, this is safer: missing a household that needed help is more harmful than a false "eligible", which only costs a caseworker extra review time.
 
-Refitting the chosen model in the evaluation notebook (`notebooks/evaluation/01_model_evaluation.ipynb`) gives validation AUCs of 0.883 and 0.939, within 0.003 of the modeling notebook on the same rows; Sections 5.2 and 5.5 use the refit. The refit's Tier 1 train–validation gap is 0.017 (Table 5.1's 0.028 comes from the modeling notebook's run). Both are small, so the conclusion is the same: the model is not overfitting. Figure 5.1 shows both tiers' ROC curves.
+Refitting the chosen model in the evaluation notebook (`notebooks/evaluation/01_model_evaluation.ipynb`) gives validation AUCs of 0.883 and 0.939, within 0.003 of the modeling notebook on the same rows; Sections 5.2 and 5.5 use the refit. The refit's Tier 1 train–validation gap is 0.017 (Table 5.1's 0.028 comes from the modeling notebook's run). Both are small, so the conclusion is the same: the model is not overfitting. Figure 5.1 shows both tiers' ROC curves. On the locked test set, the chosen model scored 0.882 (Tier 1) and 0.939 (Tier 2), within 0.002 of validation, so the validation results hold (Section 4).
 
 ![Figure 5.1: ROC curves for the chosen model](../../figures/m2_eval_roc_curves.png)
 *Figure 5.1. ROC curves for gradient boosting on the validation rows. The further a curve bends toward the top left, the better the model separates eligible from not eligible households; the dashed line is a coin flip (AUC 0.500).*
@@ -60,7 +60,7 @@ Since gradient boosting has no coefficients to read, we relied on **permutation 
 <!-- Items 1-4 reworded by Anthony, Nov 26, from an AI draft. Items 5-6 and the assumptions table: AI wording, simplified at his request and reviewed by him. Logged in docs/ai_usage/anthony.md. -->
 <!-- Placement: 5.5 sits above Nandor's line because only he edits below it. When the report is assembled, move this after 5.4. -->
 
-Every number in this section comes from training and validation rows (`notebooks/evaluation/01_model_evaluation.ipynb`, Parts 4 and 5). The test set is scored once, by the team, after the model is frozen.
+Every number in this section comes from training and validation rows (`notebooks/evaluation/01_model_evaluation.ipynb`, Parts 4 and 5). The test set was scored once, after the model was frozen (Section 4).
 
 **1. The headline AUC is optimistic about real use.** Our split mixes early and late applications, meaning that the model trains on applicants from every week. In real use, FEMA would only have past applications to train on and would score new ones. To imitate that, we trained on the first two weeks after landfall and scored applications from days 15 to 106. AUC fell from 0.883 to 0.849 in Tier 1 and from 0.939 to 0.918 in Tier 2. Later applicants are a different mix, with 35% eligible vs 56% early on, so patterns learned early fit them less well. A realistic expectation for Tier 1 in live use is about 0.85: still far above chance (0.5), but lower than the headline. Figure 5.3 shows why the split falls at day 15: three quarters of all applications arrived by then.
 
@@ -85,7 +85,7 @@ Every number in this section comes from training and validation rows (`notebooks
 | Every Tier 1 answer is given at sign-up | Tier 1's score is a little too high |
 | FEMA's records are accurate | Some rows hold human errors (FEMA warns of this) |
 | 50% is the right cut-off for "eligible" | Another cut-off changes which mistakes the model makes (Section 5.4) |
-| Validation scores match test scores | We find out once, on the test set, after the model is frozen |
+| Validation scores match test scores | Confirmed: test scores are within 0.002 of validation |
 
 <!-- ===== Nandor's part starts here. Only Nandor edits below this line. ===== -->
 <!-- DRAFT (AI first pass, Nov 29), written from notebooks/evaluation/02_fairness_business.ipynb. Nandor rewords it in his own words. -->
