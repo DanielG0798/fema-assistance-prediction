@@ -14,7 +14,7 @@ In Tier 1, the top four models finished close together, between 0.864 and 0.880 
 
 At registration, the model has a sensitivity of 0.874 (it finds 87.4% of applicants who received aid) and a specificity of 0.744 (it correctly rules out 74.4% of those who did not). Because specificity is the lower of the two, its mistakes lean toward predicting aid for applicants who did not receive it, rather than missing applicants who did. For FEMA, this is safer: missing a household that needed help is more harmful than a false "eligible", which only costs a caseworker extra review time.
 
-Refitting the chosen model in the evaluation notebook (`notebooks/evaluation/01_model_evaluation.ipynb`) gives validation AUCs of 0.883 and 0.939, within 0.003 of the modeling notebook on the same rows; Sections 5.2 and 5.5 use the refit. The refit's Tier 1 train–validation gap is 0.017 (Table 5.1's 0.028 comes from the modeling notebook's run). Both are small, so the conclusion is the same: the model is not overfitting. Figure 5.1 shows both tiers' ROC curves.
+Refitting the chosen model in the evaluation notebook (`notebooks/evaluation/01_model_evaluation.ipynb`) gives validation AUCs of 0.883 and 0.939, within 0.003 of the modeling notebook on the same rows; Sections 5.2 and 5.5 use the refit. The refit's Tier 1 train–validation gap is 0.017 (Table 5.1's 0.028 comes from the modeling notebook's run). Both are small, so the conclusion is the same: the model is not overfitting. Figure 5.1 shows both tiers' ROC curves. On the locked test set, the chosen model scored 0.882 (Tier 1) and 0.939 (Tier 2), within 0.002 of validation, so the validation results hold (Section 4).
 
 ![Figure 5.1: ROC curves for the chosen model](../../figures/m2_eval_roc_curves.png)
 *Figure 5.1. ROC curves for gradient boosting on the validation rows. The further a curve bends toward the top left, the better the model separates eligible from not eligible households; the dashed line is a coin flip (AUC 0.500).*
@@ -60,7 +60,7 @@ Since gradient boosting has no coefficients to read, we relied on **permutation 
 <!-- Items 1-4 reworded by Anthony, Nov 26, from an AI draft. Items 5-6 and the assumptions table: AI wording, simplified at his request and reviewed by him. Logged in docs/ai_usage/anthony.md. -->
 <!-- Placement: 5.5 sits above Nandor's line because only he edits below it. When the report is assembled, move this after 5.4. -->
 
-Every number in this section comes from training and validation rows (`notebooks/evaluation/01_model_evaluation.ipynb`, Parts 4 and 5). The test set is scored once, by the team, after the model is frozen.
+Every number in this section comes from training and validation rows (`notebooks/evaluation/01_model_evaluation.ipynb`, Parts 4 and 5). The test set was scored once, after the model was frozen (Section 4).
 
 **1. The headline AUC is optimistic about real use.** Our split mixes early and late applications, meaning that the model trains on applicants from every week. In real use, FEMA would only have past applications to train on and would score new ones. To imitate that, we trained on the first two weeks after landfall and scored applications from days 15 to 106. AUC fell from 0.883 to 0.849 in Tier 1 and from 0.939 to 0.918 in Tier 2. Later applicants are a different mix, with 35% eligible vs 56% early on, so patterns learned early fit them less well. A realistic expectation for Tier 1 in live use is about 0.85: still far above chance (0.5), but lower than the headline. Figure 5.3 shows why the split falls at day 15: three quarters of all applications arrived by then.
 
@@ -85,35 +85,69 @@ Every number in this section comes from training and validation rows (`notebooks
 | Every Tier 1 answer is given at sign-up | Tier 1's score is a little too high |
 | FEMA's records are accurate | Some rows hold human errors (FEMA warns of this) |
 | 50% is the right cut-off for "eligible" | Another cut-off changes which mistakes the model makes (Section 5.4) |
-| Validation scores match test scores | We find out once, on the test set, after the model is frozen |
+| Validation scores match test scores | Confirmed: test scores are within 0.002 of validation |
 
 <!-- ===== Nandor's part starts here. Only Nandor edits below this line. ===== -->
-<!-- OUTLINE (AI first pass, Nov 15). Nandor writes the prose after the real notebook run. About 1.5 pages. -->
-<!-- [NB] = take the number from notebooks/evaluation/02_fairness_business.ipynb after the real run. Section numbers may shift to fit Anthony's part. -->
+<!-- DRAFT (AI first pass, Nov 29), written from notebooks/evaluation/02_fairness_business.ipynb. Nandor rewords it in his own words. -->
+<!-- Nov 29: all numbers are test-set numbers (fairness notebook run with REPORT_SPLIT = "test" after the model freeze). -->
+<!-- Figure numbers: Anthony's Figure 5.3 (applications by week) becomes Figure 5.6 when 5.5 moves after 5.4 at assembly. -->
 
 ## 5.3 Fairness across age and income groups
 
-Source: Part 2 of the fairness notebook. Figure: `m2_fair_error_rate_by_group.png`. Optional second figure: `m2_fair_error_type_by_group.png`.
+In Milestone 1, we set a fairness target: no age or income group should have an error rate more than 5 percentage points above the model’s overall error rate. We checked this in Part 2 of the fairness notebook (`notebooks/evaluation/02_fairness_business.ipynb`) by scoring the chosen gradient boosting model for each group (Figure 5.3).
 
-- What we tested: the Milestone 1 target, that no age or income group has an error rate more than 5 percentage points above the overall rate.
-- Overall error rate for each tier. [NB]
-- Result by age group: which groups are inside the limit and which are not, with their size. [NB]
-- Result by income group. [NB]
-- The pattern: error rates fall as age and income rise. [NB: highest and lowest group]
-- Which kind of mistake drives the gap: younger and lower-income applicants are more often predicted eligible when they did not receive aid. [NB: the two rates for the highest and lowest income groups]
-- What this means for an applicant: the more harmful mistake, missing a household that qualified, is spread more evenly. [NB: range of the missed-eligible rate across groups]
-- Caution on small groups: the under-19 group has only a few hundred applicants, so its rate is uncertain. [NB: group size]
-- Verdict on the target, stated plainly. [NB]
+![Figure 5.3: Error rate by age and income group](../../figures/m2_fair_error_rate_by_group.png)
+*Figure 5.3. Error rate for each age and income group, for both tiers. The dashed line is the 5-point limit above the overall rate.*
+
+**Overall result.** The model makes mistakes on 19.2% of applications at registration (Tier 1) and 13.1% after inspection (Tier 2). At Tier 1, all groups stay within the limit. The biggest gaps are for ages 19–34, at 4.6 points above the overall rate, and incomes under $15,000, at 4.9 points. At Tier 2, every income group meets the target. But ages 19–34 are 5.4 points above the overall rate, so Tier 2 misses the target by 0.4 point.
+
+**The pattern.** There is a clear pattern: errors decrease as age and income increase. At Tier 1, the error rate drops from 23.8% for ages 19–34 to 14.9% for ages 65 and over. For income, it drops from 24.0% for incomes under $15,000 to 12.6% for incomes over $175,000. Applicants who reported no income do not fit this pattern. Their error rate is 18.8%, close to the overall rate.
+
+**Which mistake drives the gap.** Most of the difference comes from one main mistake: predicting “eligible” for a household that did not get aid (Figure 5.4). At Tier 1, this happens to 43.5% of non-awarded applicants with incomes under $15,000 and 11.1% of those over $175,000. It happens to 35.9% of non-awarded applicants aged 19–34 and 18.4% of those 65 and over. The opposite mistake is missing a household that did get aid. This rate is more even, from 11.1% to 16.1% for every group except the youngest. For applicants, this means the model is more generous to younger and lower-income households, not harsher. These extra mistakes cost caseworker time, not missed aid.
+
+![Figure 5.4: Type of mistake by group](../../figures/m2_fair_error_type_by_group.png)
+*Figure 5.4. Missed-eligible rate and wrongly-eligible rate for each age and income group.*
+
+**A caution about the youngest group.** Applicants under 19 are the exception. At Tier 1, the model misses 57.1% of eligible applicants in this group. There are only 209 applicants under 19, with about 56 eligible. A few cases can change the rate a lot. We report this rate and should check it again with more data.
+
+**In summary.** Tier 1 meets the fairness target. Tier 2 misses it by 0.4 point for ages 19–34. The model hardly uses age or income (see Section 5.2). The gap likely comes from other factors that differ between groups, like insurance and home ownership. This gap is not a reason to stop using Tier 2. It is a reason to keep checking it with new data.
 
 ## 5.4 Business value assessment
 
-Source: Parts 3 and 4 of the fairness notebook. Figures: `m2_fair_false_positives_by_reason.png` and `m2_fair_threshold_tradeoff.png`.
+**What do the predictions mean in practice?** Table 5.2 shows results for every 1,000 applications. At registration, the model correctly sorts 808 applications. Of the roughly 190 mistakes, it misses 65 eligible households and predicts eligible for 127 households that did not get aid. After inspection, mistakes drop to 131 per 1,000. Missed eligible households fall from 65 to 25.
 
-- What the predictions mean per 1,000 applications, for each tier: how many are correctly sorted, how many eligible households are missed, how many are wrongly predicted eligible. [NB: per-1,000 table]
-- The two mistakes cost different things: a missed eligible household may wait longer or give up; a wrongly predicted one costs caseworker time. Link to the stakeholder table in Section 2.
-- Three piles instead of one cut-off: share of applications the model can sort with high confidence, and how often it is right in each pile. [NB: triage table, one row per tier]
-- What the "uncertain" pile means for staffing: this is where caseworkers should look first. [NB: its share]
-- Who the false positives are: the share that are unfinished applications (did not respond, or still owed documents). These are households that looked eligible and dropped out, which FEMA can act on. [NB]
-- Who does not finish: unfinished applications by age and income. [NB: highest group]
-- What moving the cut-off buys: one sentence from the trade-off figure. [NB]
-- What the model cannot do: it does not decide, it reflects one storm in one county, and part of what it learns is FEMA's own screening rules.
+*Table 5.2. Outcomes per 1,000 applications, cut-off 50%, test set.*
+
+| Outcome | Tier 1 (registration) | Tier 2 (inspection) |
+|---|---|---|
+| Eligible, predicted eligible | 442 | 482 |
+| Eligible, missed | 65 | 25 |
+| Not eligible, predicted eligible | 127 | 106 |
+| Not eligible, predicted not eligible | 366 | 387 |
+
+**The two mistakes do not cost the same.** A missed eligible household may wait longer for help or give up. A household wrongly predicted as eligible takes some caseworker review time before being turned down, as would have happened anyway. Based on stakeholder priorities in Section 2, the first mistake is more serious. At Tier 1, the model makes it about half as often as the second.
+
+**Three piles instead of one cut-off.** The model is best for sorting the queue, not making final decisions. Instead of one 50% cut-off, we can sort applications into three groups: likely eligible (score above 80%), likely not eligible (below 20%), and uncertain (in between). Table 5.3 shows the results.
+
+*Table 5.3. Sorting applications into three piles (cut-offs 20% and 80%), test set.*
+
+| | Tier 1 (registration) | Tier 2 (inspection) |
+|---|---|---|
+| Likely eligible: share of applications | 24.3% | 29.3% |
+| Likely eligible: actually received aid | 89.0% | 94.3% |
+| Likely not eligible: share of applications | 30.6% | 36.3% |
+| Likely not eligible: actually did not receive aid | 93.1% | 97.8% |
+| Uncertain: share of applications | 45.0% | 34.4% |
+
+At registration, the model can sort about 55% of applications into a group where it is correct about 9 times out of 10. The other 45% are uncertain cases. Caseworkers should focus on these first. After inspection, the uncertain group drops to 34%.
+
+**Who the false positives are.** Section 5.5 explains that “not eligible” includes households FEMA turned down and those that did not finish the process. About one in five of the model’s Tier 1 false positives (19.2%) are unfinished applications. These households did not respond, withdrew, or still owed documents. At Tier 2, the rate is about one in nine (10.9%) (see Figure 5.5). These households seemed like they might qualify, then dropped out. A reminder call or follow-up on missing documents could help some finish their applications. The largest groups of false positives are households with no eligible damage or needs (29%), households never referred to the program (27%), and households with insurance (23%).
+
+![Figure 5.5: False positives by FEMA's reason](../../figures/m2_fair_false_positives_by_reason.png)
+*Figure 5.5. How often the model predicted "eligible" for non-awarded applicants, by FEMA's reason for no award.*
+
+**Who does not finish.** Unfinished applications are not evenly spread. They make up 17.6% of applicants who reported no income, compared with less than 4% of applicants with incomes above $60,000. They make up 10.2% of applicants aged 19–34, compared with 5.6% of those 65 and over. Reaching out to these groups could reduce drop-outs. This connects to the fairness pattern in Section 5.3.
+
+**Moving the cut-off.** The 50% cut-off is a choice, not a rule. Lowering it to 40% at Tier 1 would find about 600 more eligible households (reducing missed from 2,527 to 1,934). It would also create about 750 more wrongly flagged applications (increasing from 4,923 to 5,671), out of 38,897. If FEMA’s main concern is not missing households, a lower cut-off is a reasonable trade-off. The full trade-off curve is in Figure D.8 (Appendix D).
+
+**What the model cannot do.** The model does not decide who gets aid. It ranks applications so caseworkers can review them in a better order. It was trained on data from one storm in one county. It also learns some of FEMA’s own screening rules (see Section 5.5). We would need to retrain and check it before using it elsewhere.

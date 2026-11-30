@@ -27,3 +27,6 @@ reports/milestone_1/tables_3_4_to_copy.docx
 
 # Charts written by the modeling notebook when it is run
 notebooks/modeling/figures/
+
+# Local submission bundle (shared outside git)
+submission/
